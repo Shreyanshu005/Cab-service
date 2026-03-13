@@ -1,0 +1,144 @@
+// Quick Cab — Prisma Schema
+// PostgreSQL database schema for cab booking platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum UserRole {
+  passenger
+  driver
+  admin
+}
+
+enum BookingStatus {
+  searching
+  accepted
+  in_progress
+  completed
+  cancelled
+}
+
+enum TransactionType {
+  credit
+  debit
+}
+
+enum CommissionStatus {
+  pending
+  released
+}
+
+// ─── Models ──────────────────────────────────────────────
+
+model User {
+  id             String        @id @default(uuid())
+  name           String
+  phone          String        @unique
+  role           UserRole
+  wallet_balance Float         @default(0)
+  created_at     DateTime      @default(now())
+
+  driver       Driver?
+  bookings     Booking[]     @relation("PassengerBookings")
+  transactions Transaction[]
+
+  @@map("users")
+}
+
+model Driver {
+  id                String   @id @default(uuid())
+  user_id           String   @unique
+  vehicle_number    String   @unique
+  is_available      Boolean  @default(true)
+  current_lat       Float?
+  current_lng       Float?
+  subscription_type String?
+
+  user          User           @relation(fields: [user_id], references: [id])
+  bookings      Booking[]      @relation("DriverBookings")
+  subscriptions Subscription[]
+
+  @@index([is_available])
+  @@map("drivers")
+}
+
+model Booking {
+  id                String        @id @default(uuid())
+  passenger_id      String
+  driver_id         String?
+  pickup            String
+  dropoff           String        @map("drop")
+  status            BookingStatus @default(searching)
+  fare              Float?
+  commission_amount Float?
+  cancel_reason     String?
+  created_at        DateTime      @default(now())
+
+  passenger  User        @relation("PassengerBookings", fields: [passenger_id], references: [id])
+  driver     Driver?     @relation("DriverBookings", fields: [driver_id], references: [id])
+  commission Commission?
+
+  @@index([status])
+  @@index([passenger_id])
+  @@index([driver_id])
+  @@map("bookings")
+}
+
+model Transaction {
+  id           String          @id @default(uuid())
+  user_id      String
+  type         TransactionType
+  amount       Float
+  reference_id String?
+  created_at   DateTime        @default(now())
+
+  user User @relation(fields: [user_id], references: [id])
+
+  @@index([user_id])
+  @@map("transactions")
+}
+
+model Commission {
+  id          String           @id @default(uuid())
+  booking_id  String           @unique
+  amount      Float
+  status      CommissionStatus @default(pending)
+  released_at DateTime?
+
+  booking Booking @relation(fields: [booking_id], references: [id])
+
+  @@index([status])
+  @@map("commissions")
+}
+
+model Subscription {
+  id         String   @id @default(uuid())
+  driver_id  String
+  plan_type  String
+  start_date DateTime
+  end_date   DateTime
+  is_active  Boolean  @default(true)
+
+  driver Driver @relation(fields: [driver_id], references: [id])
+
+  @@index([driver_id])
+  @@map("subscriptions")
+}
+
+model NearbyService {
+  id           String @id @default(uuid())
+  name         String
+  phone        String
+  lat          Float
+  lng          Float
+  service_type String
+
+  @@map("nearby_services")
+}

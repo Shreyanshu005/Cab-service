@@ -1,0 +1,11 @@
+const express = require("express");
+const router = express.Router();
+const bookingController = require("../controllers/booking.controller");
+router.post("/request", bookingController.requestBooking);
+router.get("/available", bookingController.getAvailableBookings);
+router.post("/:id/accept", bookingController.acceptBooking);
+router.post("/:id/start", bookingController.startRide);
+router.post("/:id/complete", bookingController.completeRide);
+router.post("/:id/cancel", bookingController.cancelBooking);
+router.get("/:id", bookingController.getBookingById);
+module.exports = router;

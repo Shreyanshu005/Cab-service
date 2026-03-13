@@ -1,0 +1,379 @@
+{
+    "info": {
+        "name": "Quick Cab API",
+        "description": "Complete API collection for Quick Cab — cab booking platform backend",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:3000",
+            "type": "string"
+        },
+        {
+            "key": "passenger_id",
+            "value": "PASTE_PASSENGER_ID_HERE",
+            "type": "string"
+        },
+        {
+            "key": "driver_id",
+            "value": "PASTE_DRIVER_ID_HERE",
+            "type": "string"
+        },
+        {
+            "key": "booking_id",
+            "value": "PASTE_BOOKING_ID_HERE",
+            "type": "string"
+        },
+        {
+            "key": "admin_id",
+            "value": "PASTE_ADMIN_ID_HERE",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "🏥 Health Check",
+            "item": [
+                {
+                    "name": "Health Check",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                ""
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "🚕 Booking Flow",
+            "item": [
+                {
+                    "name": "Step 1 — Request a Cab",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"passenger_id\": \"{{passenger_id}}\",\n  \"pickup\": \"Connaught Place, New Delhi\",\n  \"dropoff\": \"India Gate, New Delhi\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/bookings/request",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "request"
+                            ]
+                        },
+                        "description": "Passenger requests a cab. Creates booking with status 'searching'. Auto-cancels after 10 minutes if no driver accepts."
+                    }
+                },
+                {
+                    "name": "Step 2 — Get Available Bookings",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/bookings/available",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "available"
+                            ]
+                        },
+                        "description": "Driver views all available bookings with status 'searching'."
+                    }
+                },
+                {
+                    "name": "Step 3 — Accept Booking",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"driver_id\": \"{{driver_id}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/bookings/{{booking_id}}/accept",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "{{booking_id}}",
+                                "accept"
+                            ]
+                        },
+                        "description": "Driver accepts a booking. Status changes to 'accepted'. Driver marked as unavailable."
+                    }
+                },
+                {
+                    "name": "Step 4 — Start Ride",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/bookings/{{booking_id}}/start",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "{{booking_id}}",
+                                "start"
+                            ]
+                        },
+                        "description": "Driver starts the ride. Status changes to 'in_progress'."
+                    }
+                },
+                {
+                    "name": "Step 5 — Complete Ride",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fare\": 250\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/bookings/{{booking_id}}/complete",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "{{booking_id}}",
+                                "complete"
+                            ]
+                        },
+                        "description": "Complete the ride. Fare and commission calculated. 15% commission deducted. Driver wallet credited. All atomic."
+                    }
+                },
+                {
+                    "name": "Step 6 — Cancel Booking",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"reason\": \"Changed my plans\",\n  \"cancelled_by\": \"passenger\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/bookings/{{booking_id}}/cancel",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "{{booking_id}}",
+                                "cancel"
+                            ]
+                        },
+                        "description": "Cancel a booking. Only 'searching' or 'accepted' bookings can be cancelled."
+                    }
+                },
+                {
+                    "name": "Step 7 — Get Booking Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/bookings/{{booking_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "bookings",
+                                "{{booking_id}}"
+                            ]
+                        },
+                        "description": "Get full booking details including passenger, driver, and commission info."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "💰 Wallet",
+            "item": [
+                {
+                    "name": "Add Money to Wallet",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"user_id\": \"{{passenger_id}}\",\n  \"amount\": 500\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/wallet/add",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "wallet",
+                                "add"
+                            ]
+                        },
+                        "description": "Admin adds money to a user's wallet. Uses atomic database transaction."
+                    }
+                },
+                {
+                    "name": "Get Wallet Balance",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/wallet/balance?user_id={{passenger_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "wallet",
+                                "balance"
+                            ],
+                            "query": [
+                                {
+                                    "key": "user_id",
+                                    "value": "{{passenger_id}}"
+                                }
+                            ]
+                        },
+                        "description": "Get current wallet balance for a user."
+                    }
+                },
+                {
+                    "name": "Get Transaction History",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/wallet/transactions?user_id={{passenger_id}}&page=1&limit=20",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "wallet",
+                                "transactions"
+                            ],
+                            "query": [
+                                {
+                                    "key": "user_id",
+                                    "value": "{{passenger_id}}"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20"
+                                }
+                            ]
+                        },
+                        "description": "Get paginated transaction history for a user."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "📍 Nearby Services",
+            "item": [
+                {
+                    "name": "Find Nearby Puncture Shops",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/nearby-services?lat=28.6139&lng=77.2090&type=puncture",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "nearby-services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "lat",
+                                    "value": "28.6139"
+                                },
+                                {
+                                    "key": "lng",
+                                    "value": "77.2090"
+                                },
+                                {
+                                    "key": "type",
+                                    "value": "puncture"
+                                }
+                            ]
+                        },
+                        "description": "Find nearby puncture repair shops. Uses Haversine formula for distance."
+                    }
+                },
+                {
+                    "name": "Find All Nearby Services",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/nearby-services?lat=28.6139&lng=77.2090",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "nearby-services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "lat",
+                                    "value": "28.6139"
+                                },
+                                {
+                                    "key": "lng",
+                                    "value": "77.2090"
+                                }
+                            ]
+                        },
+                        "description": "Find all nearby services of any type sorted by distance."
+                    }
+                }
+            ]
+        }
+    ]
+}
